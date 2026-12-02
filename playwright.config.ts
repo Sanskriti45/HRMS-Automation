@@ -29,7 +29,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL,
 
-    headless: false,
+    headless: !!process.env.CI,
 
     screenshot: 'only-on-failure',
 
@@ -44,8 +44,28 @@ export default defineConfig({
 
   projects: [
     {
-      name: 'chromium',
+      name: 'auth',
+      testMatch: '**/auth/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
+    },
+
+    {
+      name: 'setup',
+      testMatch: '**/auth.setup.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    {
+      name: 'chromium',
+      testIgnore: [
+        '**/auth/**',
+        '**/*.setup.ts',
+      ],
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/admin.json',
+      },
     },
   ],
 });
